@@ -8,7 +8,9 @@ plugins {
 
 android {
     namespace = "com.leilani.bolsillo"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.leilani.bolsillo"
