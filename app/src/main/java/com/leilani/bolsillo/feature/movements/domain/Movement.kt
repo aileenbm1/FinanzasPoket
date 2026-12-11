@@ -42,6 +42,7 @@ data class MovementDetail(
     val subcategoryName: String,
     val parentId: Long,
     val parentName: String,
+    val parentColor: Long,
     val color: Long,
     val icon: String,
 )
