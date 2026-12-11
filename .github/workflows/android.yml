@@ -10,6 +10,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -36,6 +39,19 @@ jobs:
       - name: Pruebas unitarias (dominio + Room con Robolectric)
         run: ./gradlew testDebugUnitTest --stacktrace
 
+      - name: Resumen de pruebas
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          t = f = e = s = 0
+          for p in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
+              r = ET.parse(p).getroot()
+              t += int(r.get("tests")); f += int(r.get("failures")); e += int(r.get("errors")); s += int(r.get("skipped"))
+              print(f"{r.get('name')}: {r.get('tests')} pruebas, {r.get('failures')} fallas")
+          print(f"RESUMEN: {t} pruebas, {f} fallas, {e} errores, {s} omitidas")
+          PY
+
       - name: Subir reporte de pruebas
         if: always()
         uses: actions/upload-artifact@v4
@@ -54,3 +70,16 @@ jobs:
         with:
           name: room-schemas
           path: app/schemas/
+
+      - name: Publicar APK en el release "debug-latest"
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk bolsillo-debug.apk
+          (cd app/schemas && zip -qr ../../room-schemas.zip .)
+          gh release delete debug-latest --yes --cleanup-tag || true
+          gh release create debug-latest bolsillo-debug.apk room-schemas.zip \
+            --prerelease --target "${{ github.sha }}" \
+            --title "Bolsillo (debug) ${GITHUB_SHA::7}" \
+            --notes "APK de prueba generado automáticamente desde main."
