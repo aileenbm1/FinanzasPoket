@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bolsillo</string>
+
+    <!-- Navegación -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_reports">Reportes</string>
+    <string name="nav_add">Registrar movimiento</string>
+    <string name="nav_accounts">Cuentas</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="back">Regresar</string>
+
+    <!-- Periodos -->
+    <string name="period_day">Día</string>
+    <string name="period_week">Semana</string>
+    <string name="period_month">Mes</string>
+    <string name="period_year">Año</string>
+    <string name="period_custom">Rango</string>
+    <string name="period_today">Hoy</string>
+    <string name="period_yesterday">Ayer</string>
+    <string name="period_previous">Periodo anterior</string>
+    <string name="period_next">Periodo siguiente</string>
+    <string name="period_pick_range">Elige el rango</string>
+    <string name="ok">Aceptar</string>
+    <string name="cancel">Cancelar</string>
+
+    <!-- Perfiles -->
+    <string name="profile_all">Todos</string>
+    <string name="profile_personal">Personal</string>
+    <string name="profile_business">Negocio</string>
+
+    <!-- Inicio -->
+    <string name="home_balance">Balance del periodo</string>
+    <string name="home_income">Ingresos</string>
+    <string name="home_expense">Egresos</string>
+    <string name="home_vs_previous">%1$s vs. anterior</string>
+    <string name="home_no_previous">Sin datos del periodo anterior</string>
+    <string name="home_expenses_by_category">Egresos por categoría</string>
+    <string name="home_recent">Movimientos</string>
+    <string name="home_empty">Aún no hay movimientos en este periodo. Toca + para registrar uno.</string>
+    <string name="home_no_expenses">Sin egresos en este periodo</string>
+    <string name="home_others">Otras</string>
+
+    <!-- Registrar movimiento -->
+    <string name="editor_new">Nuevo movimiento</string>
+    <string name="editor_edit">Editar movimiento</string>
+    <string name="type_income">Ingreso</string>
+    <string name="type_expense">Egreso</string>
+    <string name="editor_category">Categoría</string>
+    <string name="editor_frequent">Más usadas</string>
+    <string name="editor_all_categories">Todas las categorías</string>
+    <string name="editor_choose_sub">Elige subcategoría de %1$s</string>
+    <string name="editor_payment">Método de pago</string>
+    <string name="editor_date">Fecha</string>
+    <string name="editor_note">Nota (opcional)</string>
+    <string name="editor_profile">Perfil</string>
+    <string name="editor_save">Guardar</string>
+    <string name="editor_delete">Borrar</string>
+    <string name="editor_need_amount">Escribe un monto</string>
+    <string name="editor_need_category">Elige una categoría</string>
+    <string name="editor_backspace">Borrar dígito</string>
+    <string name="editor_details">Más detalles</string>
+    <string name="movement_deleted">Movimiento borrado</string>
+    <string name="undo">Deshacer</string>
+    <string name="movement_saved">Movimiento guardado</string>
+
+    <!-- Métodos de pago -->
+    <string name="payment_cash">Efectivo</string>
+    <string name="payment_debit">Débito</string>
+    <string name="payment_credit">Crédito</string>
+    <string name="payment_transfer">Transferencia</string>
+
+    <!-- Reportes -->
+    <string name="reports_title">Reportes</string>
+    <string name="reports_balance">Balance</string>
+    <string name="reports_top_day">Día con más gasto</string>
+    <string name="reports_top_day_value">%1$s · %2$s</string>
+    <string name="reports_no_expenses_week">Sin egresos esta semana</string>
+    <string name="reports_best_month">Mejor mes</string>
+    <string name="reports_worst_month">Peor mes</string>
+    <string name="reports_no_data_year">Sin movimientos este año</string>
+    <string name="reports_calendar">Gasto por día</string>
+    <string name="reports_by_day">Por día</string>
+    <string name="reports_less">Menos</string>
+    <string name="reports_more">Más</string>
+
+    <!-- Cuentas (Fase 2) -->
+    <string name="accounts_title">Cuentas</string>
+    <string name="accounts_placeholder">Aquí vas a llevar lo que te deben y lo que debes. Llega en la Fase 2.</string>
+
+    <!-- Ajustes -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_categories">Categorías</string>
+    <string name="settings_categories_desc">Crea, edita y ordena tus categorías y subcategorías</string>
+    <string name="settings_version">Versión %1$s</string>
+
+    <!-- Categorías -->
+    <string name="categories_title">Categorías</string>
+    <string name="categories_tab_expense">Egresos</string>
+    <string name="categories_tab_income">Ingresos</string>
+    <string name="categories_new_main">Nueva categoría</string>
+    <string name="categories_new_sub">Nueva subcategoría</string>
+    <string name="categories_edit">Editar categoría</string>
+    <string name="categories_name">Nombre</string>
+    <string name="categories_color">Color</string>
+    <string name="categories_icon">Icono</string>
+    <string name="categories_add_sub">Agregar subcategoría</string>
+    <string name="categories_delete">Eliminar</string>
+    <string name="categories_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="categories_delete_simple">Esta categoría no tiene movimientos. Se eliminará junto con sus subcategorías.</string>
+    <string name="categories_delete_reassign">Tiene %1$d movimientos. Elige a qué subcategoría pasarlos:</string>
+    <string name="categories_system">Automática</string>
+    <string name="categories_system_hint">Se usa sola en Cuentas (Fase 2); no se puede borrar.</string>
+    <string name="categories_drag">Arrastrar para reordenar</string>
+    <string name="categories_expand">Mostrar subcategorías</string>
+    <string name="categories_name_required">Escribe un nombre</string>
+    <string name="save">Guardar</string>
+    <string name="more_options">Más opciones</string>
+</resources>
