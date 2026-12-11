@@ -26,7 +26,9 @@ jobs:
         run: |
           SDKM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | sort -V | tail -1)/sdkmanager
           yes | $SDKM --licenses > /dev/null || true
-          $SDKM "platforms;android-37" "build-tools;36.0.0"
+          $SDKM --list 2>/dev/null | grep -E "platforms;android-3[6-9]|build-tools;3[6-9]" | sort -u || true
+          ls $ANDROID_HOME/platforms
+          $SDKM "platforms;android-37.0" "build-tools;36.0.0" || $SDKM "platforms;android-37" "build-tools;36.0.0" || true
 
       - uses: gradle/actions/setup-gradle@v4
 
