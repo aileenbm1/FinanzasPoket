@@ -16,9 +16,21 @@ android {
         applicationId = "com.leilani.bolsillo"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
+        // En CI cada corrida sube el versionCode para poder instalar encima.
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Llave de debug fija (versionada) para que cada APK nuevo se instale encima
+    // del anterior sin desinstalar y sin perder datos.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
