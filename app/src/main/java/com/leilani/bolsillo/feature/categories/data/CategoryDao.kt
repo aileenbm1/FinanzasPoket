@@ -22,6 +22,9 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE id = :id")
     suspend fun getById(id: Long): CategoryEntity?
 
+    @Query("SELECT * FROM categories WHERE system_key = :key")
+    suspend fun getBySystemKey(key: String): CategoryEntity?
+
     @Query("SELECT * FROM categories WHERE parent_id = :parentId ORDER BY sort_order, id")
     suspend fun getChildren(parentId: Long): List<CategoryEntity>
 
