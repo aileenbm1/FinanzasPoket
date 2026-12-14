@@ -36,6 +36,9 @@ android {
 
     buildTypes {
         release {
+            // Versión ligera (R8 quita código y recursos sin usar). Se firma con la
+            // misma llave para que se instale encima de los APK anteriores sin perder datos.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
