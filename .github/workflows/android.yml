@@ -84,15 +84,24 @@ jobs:
             --title "Bolsillo (debug) ${GITHUB_SHA::7}" \
             --notes "APK de prueba generado automáticamente desde main."
 
-      - name: Publicar página de descarga en la rama "descargas" (la sirve Cloudflare Pages)
+      - name: Publicar página de descarga en la rama "descargas" (la despliega Cloudflare Workers Builds)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          mkdir -p dist
-          cp site/* site/_headers dist/
-          cp app/build/outputs/apk/debug/app-debug.apk dist/bolsillo.apk
-          SIZE=$(stat -c %s dist/bolsillo.apk)
-          if [ "$SIZE" -gt 26214400 ]; then echo "::error::El APK pesa más de 25 MiB, el límite por archivo de Cloudflare Pages"; exit 1; fi
-          sed -i "s/__VERSION__/0.1.$((GITHUB_RUN_NUMBER + 100)) (${GITHUB_SHA::7})/; s/__DATE__/$(TZ=America/Mexico_City date '+%d\/%m\/%Y %H:%M')/" dist/index.html
+          # Cloudflare Workers Builds (conectado al repo) despliega esta rama con
+          # "npx wrangler deploy": wrangler.jsonc sirve public/ como archivos estáticos.
+          mkdir -p dist/public
+          cp site/* site/_headers dist/public/
+          cp app/build/outputs/apk/debug/app-debug.apk dist/public/bolsillo.apk
+          SIZE=$(stat -c %s dist/public/bolsillo.apk)
+          if [ "$SIZE" -gt 26214400 ]; then echo "::error::El APK pesa más de 25 MiB, el límite por archivo de Cloudflare"; exit 1; fi
+          sed -i "s/__VERSION__/0.1.$((GITHUB_RUN_NUMBER + 100)) (${GITHUB_SHA::7})/; s/__DATE__/$(TZ=America/Mexico_City date '+%d\/%m\/%Y %H:%M')/" dist/public/index.html
+          cat > dist/wrangler.jsonc <<'JSON'
+          {
+            "name": "finanzaspoket",
+            "compatibility_date": "2026-12-01",
+            "assets": { "directory": "./public" }
+          }
+          JSON
           cd dist
           git init -q -b descargas
           git config user.name "github-actions[bot]"
