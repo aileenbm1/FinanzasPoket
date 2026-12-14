@@ -92,7 +92,7 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk dist/bolsillo.apk
           SIZE=$(stat -c %s dist/bolsillo.apk)
           if [ "$SIZE" -gt 26214400 ]; then echo "::error::El APK pesa más de 25 MiB, el límite por archivo de Cloudflare Pages"; exit 1; fi
-          sed -i "s/__VERSION__/0.1.${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})/; s/__DATE__/$(TZ=America/Mexico_City date '+%d\/%m\/%Y %H:%M')/" dist/index.html
+          sed -i "s/__VERSION__/0.1.$((GITHUB_RUN_NUMBER + 100)) (${GITHUB_SHA::7})/; s/__DATE__/$(TZ=America/Mexico_City date '+%d\/%m\/%Y %H:%M')/" dist/index.html
           cd dist
           git init -q -b descargas
           git config user.name "github-actions[bot]"
