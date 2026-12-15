@@ -17,7 +17,8 @@ android {
         minSdk = 26
         targetSdk = 37
         // En CI cada corrida sube el versionCode para poder instalar encima.
-        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        // +100: el repo nuevo (aileenbm1) reinicia GITHUB_RUN_NUMBER; el último APK del repo viejo fue 16.
+        versionCode = 100 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -35,6 +36,9 @@ android {
 
     buildTypes {
         release {
+            // Versión ligera (R8 quita código y recursos sin usar). Se firma con la
+            // misma llave para que se instale encima de los APK anteriores sin perder datos.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

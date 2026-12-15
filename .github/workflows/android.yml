@@ -33,8 +33,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Compilar APK debug
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Compilar APK (release ligero, firmado con la llave de siempre)
+        run: ./gradlew assembleRelease --stacktrace
 
       - name: Pruebas unitarias (dominio + Room con Robolectric)
         run: ./gradlew testDebugUnitTest --stacktrace
@@ -63,7 +63,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bolsillo-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/release/*.apk
 
       - name: Subir esquema de Room
         uses: actions/upload-artifact@v4
@@ -71,12 +71,27 @@ jobs:
           name: room-schemas
           path: app/schemas/
 
+      - name: Tamaño del APK
+        run: echo "::notice title=Tamaño del APK::$(stat -c %s app/build/outputs/apk/release/app-release.apk) bytes"
+
+      - name: Publicar APK de prueba (corridas manuales fuera de main)
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk bolsillo-prueba.apk
+          gh release delete prueba --yes --cleanup-tag || true
+          gh release create prueba bolsillo-prueba.apk \
+            --prerelease --target "${{ github.sha }}" \
+            --title "Bolsillo (prueba) ${GITHUB_SHA::7}" \
+            --notes "APK de prueba de la rama ${GITHUB_REF_NAME}. No es la versión publicada."
+
       - name: Publicar APK en el release "debug-latest"
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk bolsillo-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk bolsillo-debug.apk
           (cd app/schemas && zip -qr ../../room-schemas.zip .)
           gh release delete debug-latest --yes --cleanup-tag || true
           gh release create debug-latest bolsillo-debug.apk room-schemas.zip \
@@ -84,15 +99,24 @@ jobs:
             --title "Bolsillo (debug) ${GITHUB_SHA::7}" \
             --notes "APK de prueba generado automáticamente desde main."
 
-      - name: Publicar página de descarga en la rama "descargas" (la sirve Cloudflare Pages)
+      - name: Publicar página de descarga en la rama "descargas" (la despliega Cloudflare Workers Builds)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          mkdir -p dist
-          cp site/* site/_headers dist/
-          cp app/build/outputs/apk/debug/app-debug.apk dist/bolsillo.apk
-          SIZE=$(stat -c %s dist/bolsillo.apk)
-          if [ "$SIZE" -gt 26214400 ]; then echo "::error::El APK pesa más de 25 MiB, el límite por archivo de Cloudflare Pages"; exit 1; fi
-          sed -i "s/__VERSION__/0.1.${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})/; s/__DATE__/$(TZ=America/Mexico_City date '+%d\/%m\/%Y %H:%M')/" dist/index.html
+          # Cloudflare Workers Builds (conectado al repo) despliega esta rama con
+          # "npx wrangler deploy": wrangler.jsonc sirve public/ como archivos estáticos.
+          mkdir -p dist/public
+          cp site/* site/_headers dist/public/
+          cp app/build/outputs/apk/release/app-release.apk dist/public/bolsillo.apk
+          SIZE=$(stat -c %s dist/public/bolsillo.apk)
+          if [ "$SIZE" -gt 26214400 ]; then echo "::error::El APK pesa más de 25 MiB, el límite por archivo de Cloudflare"; exit 1; fi
+          sed -i "s/__VERSION__/0.1.$((GITHUB_RUN_NUMBER + 100)) (${GITHUB_SHA::7})/; s/__DATE__/$(TZ=America/Mexico_City date '+%d\/%m\/%Y %H:%M')/" dist/public/index.html
+          cat > dist/wrangler.jsonc <<'JSON'
+          {
+            "name": "finanzaspoket",
+            "compatibility_date": "2026-12-01",
+            "assets": { "directory": "./public" }
+          }
+          JSON
           cd dist
           git init -q -b descargas
           git config user.name "github-actions[bot]"
