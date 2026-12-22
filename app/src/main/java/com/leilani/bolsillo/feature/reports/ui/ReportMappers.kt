@@ -11,7 +11,7 @@ fun List<MovementDetail>.toLines(): List<MovementLine> =
     map { MovementLine(it.movement.date, it.movement.type, it.movement.amountCents, it.parentId) }
 
 private const val MAX_SLICES = 6
-private val OthersColor = Color(0xFFB8C4BF)
+private val OthersColor = com.leilani.bolsillo.core.designsystem.Silver
 
 /** Rebanadas de la dona de egresos por categoría principal. */
 fun expenseSlices(details: List<MovementDetail>, period: Period, othersLabel: String): List<DonutSlice> {

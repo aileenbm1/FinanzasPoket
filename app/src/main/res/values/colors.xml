@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="background">#F3F5F4</color>
-    <color name="brand">#0E7C5A</color>
-    <color name="ink">#10201B</color>
+    <color name="background">#F5F7FA</color>
+    <color name="brand">#101B2D</color>
+    <color name="ink">#101B2D</color>
+    <color name="gold">#C5A46D</color>
 </resources>

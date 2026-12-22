@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Bolsillo</string>
+    <string name="app_name">Bolsillo Ligero</string>
+    <string name="brand_name" translatable="false">BOLSILLO LIGERO</string>
+    <string name="brand_descriptor" translatable="false">FINANCIAL MANAGEMENT</string>
 
     <!-- Navegación -->
     <string name="nav_home">Inicio</string>

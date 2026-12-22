@@ -15,13 +15,16 @@ private fun variable(res: Int, weight: FontWeight) = Font(
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
-val SpaceGrotesk = FontFamily(
-    variable(R.font.space_grotesk, FontWeight.Normal),
-    variable(R.font.space_grotesk, FontWeight.Medium),
-    variable(R.font.space_grotesk, FontWeight.SemiBold),
-    variable(R.font.space_grotesk, FontWeight.Bold),
+/** Encabezados (Executive Premium). */
+val Manrope = FontFamily(
+    variable(R.font.manrope, FontWeight.Normal),
+    variable(R.font.manrope, FontWeight.Medium),
+    variable(R.font.manrope, FontWeight.SemiBold),
+    variable(R.font.manrope, FontWeight.Bold),
+    variable(R.font.manrope, FontWeight.ExtraBold),
 )
 
+/** Contenido. */
 val Inter = FontFamily(
     variable(R.font.inter, FontWeight.Normal),
     variable(R.font.inter, FontWeight.Medium),
@@ -29,25 +32,46 @@ val Inter = FontFamily(
     variable(R.font.inter, FontWeight.Bold),
 )
 
+/** Números tabulares: todas las cifras miden lo mismo y las columnas de montos quedan alineadas. */
+const val TABULAR_NUMBERS = "tnum"
+
 private val base = Typography()
 
+private fun TextStyle.heading(weight: FontWeight) = copy(fontFamily = Manrope, fontWeight = weight)
+private fun TextStyle.body(weight: FontWeight? = null) =
+    copy(fontFamily = Inter, fontWeight = weight ?: fontWeight, fontFeatureSettings = TABULAR_NUMBERS)
+
 val BolsilloTypography = Typography(
-    displayLarge = base.displayLarge.copy(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold),
-    displayMedium = base.displayMedium.copy(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold),
-    displaySmall = base.displaySmall.copy(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold),
-    headlineLarge = base.headlineLarge.copy(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold),
-    headlineMedium = base.headlineMedium.copy(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold),
-    headlineSmall = base.headlineSmall.copy(fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold),
-    titleLarge = base.titleLarge.copy(fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold),
-    titleMedium = base.titleMedium.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold),
-    titleSmall = base.titleSmall.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold),
-    bodyLarge = base.bodyLarge.copy(fontFamily = Inter),
-    bodyMedium = base.bodyMedium.copy(fontFamily = Inter),
-    bodySmall = base.bodySmall.copy(fontFamily = Inter),
-    labelLarge = base.labelLarge.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold),
-    labelMedium = base.labelMedium.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
-    labelSmall = base.labelSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
+    displayLarge = base.displayLarge.heading(FontWeight.Bold),
+    displayMedium = base.displayMedium.heading(FontWeight.Bold),
+    displaySmall = base.displaySmall.heading(FontWeight.Bold),
+    headlineLarge = base.headlineLarge.heading(FontWeight.Bold),
+    headlineMedium = base.headlineMedium.heading(FontWeight.Bold),
+    headlineSmall = base.headlineSmall.heading(FontWeight.SemiBold),
+    titleLarge = base.titleLarge.heading(FontWeight.SemiBold).copy(fontFeatureSettings = TABULAR_NUMBERS),
+    titleMedium = base.titleMedium.body(FontWeight.SemiBold),
+    titleSmall = base.titleSmall.body(FontWeight.SemiBold),
+    bodyLarge = base.bodyLarge.body(),
+    bodyMedium = base.bodyMedium.body(),
+    bodySmall = base.bodySmall.body(),
+    labelLarge = base.labelLarge.body(FontWeight.SemiBold),
+    labelMedium = base.labelMedium.body(FontWeight.Medium),
+    labelSmall = base.labelSmall.body(FontWeight.Medium).copy(letterSpacing = 0.6.sp),
 )
 
-/** Estilo para montos grandes (balance, teclado). */
-val AmountStyle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 40.sp, letterSpacing = (-0.5).sp)
+/** Estilo para montos grandes (balance, teclado), con números tabulares. */
+val AmountStyle = TextStyle(
+    fontFamily = Manrope,
+    fontWeight = FontWeight.Bold,
+    fontSize = 36.sp,
+    letterSpacing = (-0.5).sp,
+    fontFeatureSettings = TABULAR_NUMBERS,
+)
+
+/** Etiqueta pequeña en mayúsculas para encabezados de sección y descriptores (ej. FINANCIAL MANAGEMENT). */
+val OverlineStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 11.sp,
+    letterSpacing = 1.6.sp,
+)

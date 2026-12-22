@@ -39,11 +39,11 @@ import com.leilani.bolsillo.core.time.Period
 import com.leilani.bolsillo.core.time.PeriodType
 import com.leilani.bolsillo.core.ui.BolsilloCard
 import com.leilani.bolsillo.core.ui.DonutWithLegend
-import com.leilani.bolsillo.core.ui.EmptyMessage
+import com.leilani.bolsillo.core.ui.EmptyState
 import com.leilani.bolsillo.core.ui.LabeledAmount
-import com.leilani.bolsillo.core.ui.MovementRow
+import com.leilani.bolsillo.core.ui.MovementItem
 import com.leilani.bolsillo.core.ui.PeriodHeader
-import com.leilani.bolsillo.core.ui.ProfileSelector
+import com.leilani.bolsillo.core.ui.ProfileSwitcher
 import com.leilani.bolsillo.core.ui.SectionTitle
 import com.leilani.bolsillo.core.ui.swipeToChangePeriod
 import com.leilani.bolsillo.feature.movements.domain.MovementDetail
@@ -83,7 +83,7 @@ fun ReportsScreen(
                 onCustomRange = ps::setCustom,
             )
         }
-        item { ProfileSelector(state.profileFilter, viewModel::setProfileFilter) }
+        item { ProfileSwitcher(state.profileFilter, viewModel::setProfileFilter) }
         item { TotalsCard(totals) }
         when (state.period.type) {
             PeriodType.DAY -> dayContent(state.movements, onMovementClick)
@@ -112,12 +112,12 @@ private fun TotalsCard(totals: Totals) {
 
 private fun LazyListScope.dayContent(movements: List<MovementDetail>, onClick: (Long) -> Unit, showDate: Boolean = false) {
     if (movements.isEmpty()) {
-        item { EmptyMessage(stringResource(R.string.home_empty)) }
+        item { EmptyState(stringResource(R.string.home_empty)) }
         return
     }
     item { SectionTitle(stringResource(R.string.home_recent)) }
     items(movements, key = { it.movement.id }) { d ->
-        MovementRow(d, onClick = { onClick(d.movement.id) }, showTime = true, showDate = showDate)
+        MovementItem(d, onClick = { onClick(d.movement.id) }, showTime = true, showDate = showDate)
     }
 }
 
@@ -130,7 +130,7 @@ private fun WeekContent(period: Period, movements: List<MovementDetail>) {
     BolsilloCard {
         SectionTitle(stringResource(R.string.reports_by_day))
         if (byWeekday.values.all { it == Totals.ZERO }) {
-            EmptyMessage(stringResource(R.string.home_empty))
+            EmptyState(stringResource(R.string.home_empty))
         } else {
             IncomeExpenseColumns(
                 labels = DayOfWeek.entries.indices.map { DateTexts.weekdayInitial(it) },
@@ -159,7 +159,7 @@ private fun CategoryDonutCard(period: Period, movements: List<MovementDetail>) {
     BolsilloCard {
         SectionTitle(stringResource(R.string.home_expenses_by_category))
         if (slices.isEmpty()) {
-            EmptyMessage(stringResource(R.string.home_no_expenses))
+            EmptyState(stringResource(R.string.home_no_expenses))
         } else {
             DonutWithLegend(slices, slices.sumOf { it.cents })
         }
@@ -242,7 +242,7 @@ private fun YearContent(period: Period, movements: List<MovementDetail>) {
     val bestWorst = remember(months) { PeriodTotalsCalculator.bestAndWorstMonth(months) }
     BolsilloCard {
         if (bestWorst == null) {
-            EmptyMessage(stringResource(R.string.reports_no_data_year))
+            EmptyState(stringResource(R.string.reports_no_data_year))
         } else {
             IncomeExpenseLines(
                 labels = months.map { DateTexts.monthShort(it.month).take(3) },

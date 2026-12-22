@@ -27,12 +27,14 @@ import com.leilani.bolsillo.R
 import com.leilani.bolsillo.core.designsystem.AmountStyle
 import com.leilani.bolsillo.core.designsystem.BolsilloTheme
 import com.leilani.bolsillo.core.money.Money
+import com.leilani.bolsillo.core.ui.BalanceCard
 import com.leilani.bolsillo.core.ui.BolsilloCard
+import com.leilani.bolsillo.core.ui.BrandHeader
 import com.leilani.bolsillo.core.ui.DonutWithLegend
-import com.leilani.bolsillo.core.ui.EmptyMessage
-import com.leilani.bolsillo.core.ui.MovementRow
+import com.leilani.bolsillo.core.ui.EmptyState
+import com.leilani.bolsillo.core.ui.MovementItem
 import com.leilani.bolsillo.core.ui.PeriodHeader
-import com.leilani.bolsillo.core.ui.ProfileSelector
+import com.leilani.bolsillo.core.ui.ProfileSwitcher
 import com.leilani.bolsillo.core.ui.SectionTitle
 import com.leilani.bolsillo.core.ui.swipeToChangePeriod
 import com.leilani.bolsillo.core.time.PeriodType
@@ -62,6 +64,7 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item { BrandHeader() }
         item {
             PeriodHeader(
                 period = state.period,
@@ -72,9 +75,9 @@ fun HomeScreen(
                 onCustomRange = ps::setCustom,
             )
         }
-        item { ProfileSelector(state.profileFilter, viewModel::setProfileFilter) }
+        item { ProfileSwitcher(state.profileFilter, viewModel::setProfileFilter) }
         item {
-            BalanceCard(
+            HomeBalanceCard(
                 available = state.availableCents,
                 balance = state.totals.balanceCents,
                 income = state.totals.incomeCents,
@@ -87,7 +90,7 @@ fun HomeScreen(
             BolsilloCard {
                 SectionTitle(stringResource(R.string.home_expenses_by_category))
                 if (slices.isEmpty()) {
-                    EmptyMessage(stringResource(R.string.home_no_expenses))
+                    EmptyState(stringResource(R.string.home_no_expenses))
                 } else {
                     DonutWithLegend(slices, state.totals.expenseCents)
                 }
@@ -95,10 +98,10 @@ fun HomeScreen(
         }
         item { SectionTitle(stringResource(R.string.home_recent), Modifier.padding(top = 4.dp)) }
         if (state.movements.isEmpty() && !state.loading) {
-            item { EmptyMessage(stringResource(R.string.home_empty)) }
+            item { EmptyState(stringResource(R.string.home_empty)) }
         }
         items(state.movements.take(MAX_RECENT), key = { it.movement.id }) { detail ->
-            MovementRow(
+            MovementItem(
                 detail = detail,
                 onClick = { onMovementClick(detail.movement.id) },
                 showTime = state.period.type == PeriodType.DAY,
@@ -111,7 +114,7 @@ fun HomeScreen(
 private const val MAX_RECENT = 50
 
 @Composable
-private fun BalanceCard(
+private fun HomeBalanceCard(
     available: Long,
     balance: Long,
     income: Long,
@@ -120,7 +123,7 @@ private fun BalanceCard(
     expenseChange: BigDecimal?,
 ) {
     val colors = BolsilloTheme.colors
-    BolsilloCard(color = colors.darkCard) {
+    BalanceCard {
         Text(stringResource(R.string.home_balance), style = MaterialTheme.typography.labelLarge, color = colors.onDarkCardSecondary)
         Text(Money.format(balance), style = AmountStyle, color = colors.onDarkCard)
         Spacer(Modifier.height(4.dp))
@@ -131,8 +134,8 @@ private fun BalanceCard(
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TotalTile(stringResource(R.string.home_income), income, incomeChange, Color(0xFF6EDBB2), Modifier.weight(1f), higherIsGood = true)
-            TotalTile(stringResource(R.string.home_expense), expense, expenseChange, Color(0xFFF7A777), Modifier.weight(1f), higherIsGood = false)
+            TotalTile(stringResource(R.string.home_income), income, incomeChange, BolsilloTheme.colors.onDarkPositive, Modifier.weight(1f), higherIsGood = true)
+            TotalTile(stringResource(R.string.home_expense), expense, expenseChange, BolsilloTheme.colors.onDarkNegative, Modifier.weight(1f), higherIsGood = false)
         }
     }
 }
@@ -153,8 +156,8 @@ private fun TotalTile(label: String, cents: Long, change: BigDecimal?, accent: C
             style = MaterialTheme.typography.labelSmall,
             color = when {
                 change == null || change.signum() == 0 -> colors.onDarkCardSecondary
-                good -> Color(0xFF6EDBB2)
-                else -> Color(0xFFF7A777)
+                good -> BolsilloTheme.colors.onDarkPositive
+                else -> BolsilloTheme.colors.onDarkNegative
             },
         )
     }

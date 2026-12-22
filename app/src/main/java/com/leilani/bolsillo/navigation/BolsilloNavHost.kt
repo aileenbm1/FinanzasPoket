@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -192,7 +193,7 @@ private fun BottomBar(currentRoute: String?, onNavigate: (String) -> Unit, onAdd
                     Box(
                         Modifier
                             .size(56.dp)
-                            .clip(RoundedCornerShape(18.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(MaterialTheme.colorScheme.primary)
                             .clickable(onClickLabel = desc, onClick = onAdd)
                             .semantics { role = Role.Button },
@@ -216,10 +217,17 @@ private fun NavItem(item: TopLevel, currentRoute: String?, onNavigate: (String) 
         modifier
             .clip(MaterialTheme.shapes.medium)
             .clickable { onNavigate(item.route) }
-            .semantics { role = Role.Tab }
+            .semantics { role = Role.Tab; this.selected = selected }
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // Indicador activo: línea fina dorada (Executive Premium).
+        Box(
+            Modifier
+                .padding(bottom = 4.dp)
+                .size(width = 20.dp, height = 2.dp)
+                .background(if (selected) BolsilloTheme.colors.accent else androidx.compose.ui.graphics.Color.Transparent),
+        )
         Icon(item.icon, contentDescription = null, tint = color)
         Text(stringResource(item.label), style = MaterialTheme.typography.labelSmall, color = color)
     }

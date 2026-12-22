@@ -17,7 +17,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -54,6 +53,8 @@ import com.leilani.bolsillo.core.designsystem.AmountStyle
 import com.leilani.bolsillo.core.designsystem.BolsilloTheme
 import com.leilani.bolsillo.core.money.Money
 import com.leilani.bolsillo.core.time.DateTexts
+import com.leilani.bolsillo.core.ui.BalanceCard
+import com.leilani.bolsillo.core.ui.ConfirmationDialog
 import com.leilani.bolsillo.core.ui.BolsilloCard
 import com.leilani.bolsillo.core.ui.SectionTitle
 import com.leilani.bolsillo.core.ui.label
@@ -119,7 +120,7 @@ fun LoanDetailScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                BolsilloCard(color = colors.darkCard) {
+                BalanceCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.loan_pending_capital), style = MaterialTheme.typography.labelLarge, color = colors.onDarkCardSecondary, modifier = Modifier.weight(1f))
                         Tag(statusTag(o), if (o.daysOverdue > 0) colors.expenseSoft else colors.incomeSoft, if (o.daysOverdue > 0) colors.expenseText else colors.incomeText)
@@ -129,7 +130,7 @@ fun LoanDetailScreen(
                     LinearProgressIndicator(
                         progress = { o.paidFraction.coerceIn(0f, 1f) },
                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(MaterialTheme.shapes.small),
-                        color = Color(0xFF6EDBB2), trackColor = Color.White.copy(alpha = 0.15f), strokeCap = StrokeCap.Round, drawStopIndicator = {},
+                        color = BolsilloTheme.colors.onDarkPositive, trackColor = Color.White.copy(alpha = 0.15f), strokeCap = StrokeCap.Round, drawStopIndicator = {},
                     )
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth()) {
@@ -201,21 +202,18 @@ fun LoanDetailScreen(
             Confirm.DELETE_LAST -> R.string.loan_delete_last_payment to R.string.loan_delete_last_confirm
             Confirm.DELETE_LOAN -> R.string.loan_delete to R.string.loan_delete_confirm
         }
-        AlertDialog(
-            onDismissRequest = { confirm = null },
-            title = { Text(stringResource(title)) },
-            text = { Text(stringResource(body, Money.format(o?.state?.balanceCents ?: 0))) },
-            confirmButton = {
-                TextButton(onClick = {
-                    when (c) {
-                        Confirm.WRITE_OFF -> viewModel.writeOff()
-                        Confirm.DELETE_LAST -> viewModel.deleteLastPayment()
-                        Confirm.DELETE_LOAN -> viewModel.deleteLoan()
-                    }
-                    confirm = null
-                }) { Text(stringResource(R.string.ok), color = BolsilloTheme.colors.expense) }
+        ConfirmationDialog(
+            title = stringResource(title),
+            text = stringResource(body, Money.format(o?.state?.balanceCents ?: 0)),
+            onConfirm = {
+                when (c) {
+                    Confirm.WRITE_OFF -> viewModel.writeOff()
+                    Confirm.DELETE_LAST -> viewModel.deleteLastPayment()
+                    Confirm.DELETE_LOAN -> viewModel.deleteLoan()
+                }
+                confirm = null
             },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.cancel)) } },
+            onDismiss = { confirm = null },
         )
     }
 }

@@ -44,8 +44,8 @@ import com.leilani.bolsillo.core.designsystem.AmountStyle
 import com.leilani.bolsillo.core.designsystem.BolsilloTheme
 import com.leilani.bolsillo.core.money.Money
 import com.leilani.bolsillo.core.time.DateTexts
-import com.leilani.bolsillo.core.ui.BolsilloCard
-import com.leilani.bolsillo.core.ui.EmptyMessage
+import com.leilani.bolsillo.core.ui.BalanceCard
+import com.leilani.bolsillo.core.ui.EmptyState
 import com.leilani.bolsillo.core.ui.SectionTitle
 import com.leilani.bolsillo.feature.accounts.domain.LoanDirection
 import com.leilani.bolsillo.feature.accounts.domain.LoanOverview
@@ -101,7 +101,7 @@ fun AccountsScreen(
             item { SummaryCard(state.direction, state.summary) }
             if (state.active.isEmpty() && !state.loading) {
                 item {
-                    EmptyMessage(
+                    EmptyState(
                         stringResource(if (state.direction == LoanDirection.LENT) R.string.accounts_empty_lent else R.string.accounts_empty_borrowed),
                     )
                 }
@@ -129,7 +129,7 @@ fun AccountsScreen(
 private fun SummaryCard(direction: LoanDirection, s: AccountsSummary) {
     val colors = BolsilloTheme.colors
     val lent = direction == LoanDirection.LENT
-    BolsilloCard(color = colors.darkCard) {
+    BalanceCard {
         Text(
             stringResource(if (lent) R.string.accounts_summary_lent else R.string.accounts_summary_borrowed),
             style = MaterialTheme.typography.labelLarge, color = colors.onDarkCardSecondary,
@@ -139,7 +139,7 @@ private fun SummaryCard(direction: LoanDirection, s: AccountsSummary) {
         LinearProgressIndicator(
             progress = { s.recoveredFraction },
             modifier = Modifier.fillMaxWidth().height(8.dp).clip(MaterialTheme.shapes.small),
-            color = Color(0xFF6EDBB2),
+            color = BolsilloTheme.colors.onDarkPositive,
             trackColor = Color.White.copy(alpha = 0.15f),
             strokeCap = StrokeCap.Round,
             drawStopIndicator = {},
@@ -158,7 +158,7 @@ private fun SummaryCard(direction: LoanDirection, s: AccountsSummary) {
                     stringResource(if (lent) R.string.accounts_interest_earned else R.string.accounts_interest_paid),
                     style = MaterialTheme.typography.labelMedium, color = colors.onDarkCardSecondary,
                 )
-                Text(Money.format(s.interestCents), style = MaterialTheme.typography.titleMedium, color = if (lent) Color(0xFF6EDBB2) else Color(0xFFF7A777))
+                Text(Money.format(s.interestCents), style = MaterialTheme.typography.titleMedium, color = if (lent) BolsilloTheme.colors.onDarkPositive else BolsilloTheme.colors.onDarkNegative)
             }
         }
     }

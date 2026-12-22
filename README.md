@@ -22,4 +22,4 @@ Cada push a `main` corre lo mismo en GitHub Actions y deja el APK como artefacto
 
 ## Licencias
 
-Fuentes Space Grotesk e Inter bajo SIL Open Font License (ver `licenses/`).
+Fuentes Manrope e Inter bajo SIL Open Font License (ver `licenses/`).

@@ -1,5 +1,6 @@
 package com.leilani.bolsillo.core.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.leilani.bolsillo.core.designsystem.BolsilloTheme
 import com.leilani.bolsillo.core.designsystem.CategoryIcons
+import com.leilani.bolsillo.core.designsystem.OverlineStyle
 import com.leilani.bolsillo.core.money.Money
 import com.leilani.bolsillo.core.time.DateTexts
 import com.leilani.bolsillo.feature.movements.domain.MovementDetail
@@ -43,12 +45,15 @@ fun BolsilloCard(
     color: Color = MaterialTheme.colorScheme.surface,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // Minimalismo empresarial: sin sombra; las tarjetas claras llevan un borde fino.
+    val outlined = color == MaterialTheme.colorScheme.surface
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = color,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
+        border = if (outlined) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
     ) {
         Column(Modifier.padding(16.dp), content = content)
     }
@@ -57,8 +62,9 @@ fun BolsilloCard(
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
+        text = text.uppercase(),
+        style = OverlineStyle,
+        color = BolsilloTheme.colors.textSecondary,
         modifier = modifier.padding(bottom = 8.dp),
     )
 }
@@ -83,7 +89,8 @@ fun ColorDot(color: Color, modifier: Modifier = Modifier, size: Int = 10) {
 }
 
 @Composable
-fun MovementRow(
+/** Renglón de un movimiento (Design System: MovementItem). */
+fun MovementItem(
     detail: MovementDetail,
     onClick: () -> Unit,
     showTime: Boolean = false,
@@ -129,7 +136,7 @@ fun MovementRow(
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileSelector(selected: ProfileFilter, onSelect: (ProfileFilter) -> Unit, modifier: Modifier = Modifier) {
+fun ProfileSwitcher(selected: ProfileFilter, onSelect: (ProfileFilter) -> Unit, modifier: Modifier = Modifier) {
     SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
         ProfileFilter.entries.forEachIndexed { i, f ->
             SegmentedButton(
@@ -141,16 +148,6 @@ fun ProfileSelector(selected: ProfileFilter, onSelect: (ProfileFilter) -> Unit, 
             )
         }
     }
-}
-
-@Composable
-fun EmptyMessage(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = BolsilloTheme.colors.textSecondary,
-        modifier = modifier.padding(vertical = 16.dp),
-    )
 }
 
 @Composable
